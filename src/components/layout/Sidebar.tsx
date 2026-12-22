@@ -7,6 +7,9 @@ import { ModuleIcon } from "../ui";
 import { IconCpu, IconArrowLeft, IconArrowRight } from "../common/Icon";
 import { agentVersionState } from "../../utils/agentReleases";
 import { ambientBus } from "../ambient/ambientBus";
+import { studioBus } from "../../studio/studioBus";
+import { StudioIcon } from "../../studio/StudioIcon";
+import { equipmentForModule } from "../../studio/core/equipment";
 import megaLogo from "../../assets/mega-logo.png";
 
 type Page = "modules" | "jobs";
@@ -124,6 +127,25 @@ export function Sidebar({
             >
               <ModuleIcon kind="jobs" />
               <span>Jobs Dashboard</span>
+            </button>
+          </NavItem>
+        </div>
+
+        <div>
+          <div className="sidebar-section-title">Visualization</div>
+          <NavItem collapsed={collapsed} label="3D Engineering Studio">
+            <button
+              type="button"
+              className="sidebar-link"
+              aria-label="3D Engineering Studio" aria-haspopup="dialog"
+              onClick={(e) => {
+                const trigger = e.currentTarget;
+                onClose?.();
+                studioBus.open(workspaceModule ? equipmentForModule(workspaceModule) : "hx", trigger);
+              }}
+            >
+              <StudioIcon />
+              <span>3D Engineering Studio</span>
             </button>
           </NavItem>
         </div>
