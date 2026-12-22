@@ -1,3 +1,4 @@
+import { MEGA_ICON_PATHS } from '../common/MegaIcons';
 import { useId, type ReactNode, type ButtonHTMLAttributes } from 'react';
 import * as D from '@radix-ui/react-dialog';
 import * as M from '@radix-ui/react-dropdown-menu';
@@ -95,4 +96,4 @@ export function MotionPreference() { const { motionPref } = useAmbientBus(); con
 export function ModuleIcon({ kind, label }: {
     kind: 'hx' | 'shop' | 'site' | 'jobs' | 'home' | 'agent' | 'analytics';
     label?: string;
-}) { const paths = { hx: 'M6 6h12c4 0 4 12 0 12H6 M10 6v12 M16 6v12 M9 18v3 M17 18v3 M13 6V3h3v3', shop: 'M6 5c0-4 12-4 12 0s-12 4-12 0 M6 5v12c0 4 12 4 12 0V5 M6 15c3 3 9 3 12 0 M9 21v2 M15 21v2 M12 2V0', site: 'm3 7 9-5 9 5v13c-5 3-13 3-18 0V7 M3 7c5 3 13 3 18 0 M3 14c5 3 13 3 18 0 M12 2v7 M18 9v12 M15 11h6 M15 15h6 M15 19h6', jobs: 'M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h4', home: 'M3 11l9-8 9 8 M5 10v11h14V10', agent: 'M3 4h18v13H3z M8 21h8 M12 17v4', analytics: 'M3 3v18h18 M7 16v-4 M12 16V6 M17 16V9' }; return <svg className="p0-ui p0-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}><path d={paths[kind]}/></svg>; }
+}) { const paths = { hx: MEGA_ICON_PATHS.heatExchanger, shop: MEGA_ICON_PATHS.shopTank, site: MEGA_ICON_PATHS.siteTank, jobs: MEGA_ICON_PATHS.jobsRegister, home: MEGA_ICON_PATHS.commandCenter, agent: 'M3 4h18v13H3z M8 21h8 M12 17v4', analytics: 'M3 3v18h18 M7 16v-4 M12 16V6 M17 16V9' }; return <svg className="p0-ui p0-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}><path d={paths[kind]}/></svg>; }

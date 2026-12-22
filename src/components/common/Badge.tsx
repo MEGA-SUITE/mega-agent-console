@@ -6,9 +6,9 @@ import {
   IconLoader,
   IconDisc,
   IconCylinder,
-  IconLayers,
   IconDrafting,
 } from "./Icon";
+import { IconHeatExchanger, IconShopTank, IconSiteTank } from "./MegaIcons";
 
 export function StatusBadge({ status }: { status: JobStatus }) {
   switch (status) {
@@ -64,7 +64,7 @@ export function ModuleBadge({ module }: { module: ModuleKind }) {
     case "HeatExchangerFab":
       return (
         <span className="badge badge-module badge-heatexchangerfab">
-          <IconLayers size={14} />
+          <IconHeatExchanger size={18} className="mega-icon-inline" />
           <span>Heat Exchanger</span>
         </span>
       );
@@ -78,14 +78,14 @@ export function ModuleBadge({ module }: { module: ModuleKind }) {
     case "ShopTank":
       return (
         <span className="badge badge-module badge-tank">
-          <IconCylinder size={14} />
+          <IconShopTank size={18} className="mega-icon-inline" />
           <span>Shop Tank</span>
         </span>
       );
     case "SiteTank":
       return (
         <span className="badge badge-module badge-tank">
-          <IconLayers size={14} />
+          <IconSiteTank size={18} className="mega-icon-inline" />
           <span>Site Tank</span>
         </span>
       );

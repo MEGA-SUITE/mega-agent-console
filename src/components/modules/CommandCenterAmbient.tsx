@@ -1,52 +1,44 @@
-// Faithful isolated port of the approved ambient study; decorative geometry only.
+// Header reference linework: the card renders' own models, as hidden-line-removed CAD edges.
 import { useEffect, useRef } from 'react';
 import { useTheme } from '../../theme/useTheme';
 import { useAmbientBus } from '../ambient/useAmbientBus';
-/* Localized Duty Field study. Decorative reference geometry only; no job inputs. */
+import hxLines from '../../assets/equipment/hx.json';
+import shopLines from '../../assets/equipment/shop.json';
+import siteLines from '../../assets/equipment/site.json';
+/* Exported by scripts/equipment-art from the same meshes and camera as the card renders. No job inputs. */
 const NS = 'http://www.w3.org/2000/svg';
 type ModelKey = 'hx' | 'shop' | 'site';
 type Theme = 'dark' | 'light';
 type Mode = 'auto' | 'on' | 'off';
 type Point = number[];
-type Line = { a: Point; b: Point; c: number };
-type Emit = (a: Point, b: Point, color: string, alpha: number, width: number) => void;
+/** c: 0 silhouette, 1 edge, 2 weld seam, 3 centreline. Points are thousandths of the render's half height. */
+type Line = { c: number; points: Point[] };
+type Emit = (points: Point[], color: string, alpha: number, width: number) => void;
 type Capability = { ok: boolean; renderer: string };
 interface Visibility { visible: boolean; running: boolean; static: boolean; reasons: string[] }
 const KEYS: ModelKey[] = ['hx', 'shop', 'site'];
 const SOFTWARE = /swiftshader|llvmpipe|software|basic render|microsoft basic/i;
 const palettes = {
-  dark: { base:'#242d38', end:'#1d2530', grid:'#9aabba', inks:['#bdc9d1','#ba9175','#bbac8c','#7f9eb7'] },
-  light: { base:'#f7f4ed', end:'#ece8df', grid:'#737f86', inks:['#506579','#946d52','#887751','#577b98'] }
+  dark: { base:'#242d38', end:'#1d2530', grid:'#9aabba', inks:['#d3dce3','#a9b8c5','#8c9dad','#c9b27c'] },
+  light: { base:'#f7f4ed', end:'#ece8df', grid:'#737f86', inks:['#34424f','#55646f','#75828b','#8a6f37'] }
 };
-function geometry(kind: ModelKey) {
-  const lines: Line[]=[];
-  const line=(a: Point,b: Point,c=0)=>lines.push({a,b,c});
-  const ring=(y: number,r: number,c=0)=>{for(let i=0;i<48;i++){let a=i*Math.PI/24,b=(i+1)*Math.PI/24;line([r*Math.cos(a),y,r*Math.sin(a)],[r*Math.cos(b),y,r*Math.sin(b)],c);}};
-  if(kind==='hx') {
-    // Build on a vertical axis then turn the decorative assembly horizontally.
-    for(const y of [-83,-78,-69,69,78,83]) ring(y,24, y===-78||y===78?1:0);
-    for(let i=0;i<12;i++){let a=i*Math.PI/6;line([24*Math.cos(a),-78,24*Math.sin(a)],[24*Math.cos(a),78,24*Math.sin(a)],0);}
-    for(let i=-3;i<=3;i++) {let z=i*5;line([-Math.sqrt(380-z*z),-82,z],[-Math.sqrt(380-z*z),82,z],3);line([Math.sqrt(380-z*z),-82,z],[Math.sqrt(380-z*z),82,z],3);}
-    for(const y of [-53,49]) {for(const x of [-4,4])line([x,y,-23],[x,y,-38],1);line([-7,y,-38],[7,y,-38],1);line([-7,y,-41],[7,y,-41],1);}
-    for(const y of [-48,48]){line([-16,y,18],[-21,y,35],2);line([16,y,18],[21,y,35],2);line([-25,y,35],[25,y,35],2);}
-    for(const s of lines) for(const p of [s.a,s.b]){let [x,y,z]=p;p[0]=y;p[1]=z;p[2]=x;}
-  } else {
-    const r=kind==='shop'?28:44, bottom=30, top=kind==='shop'?-27:-26;
-    for(const y of kind==='shop'?[top,bottom]:[top,-8,11,bottom])ring(y,r,y===top?1:0);
-    for(let i=0;i<12;i++){let a=i*Math.PI/6;line([r*Math.cos(a),top,r*Math.sin(a)],[r*Math.cos(a),bottom,r*Math.sin(a)],0);}
-    if(kind==='shop'){
-      for(const end of [-1,1])for(let j=1;j<4;j++){const a=j*Math.PI/8;ring((end<0?top:bottom)+end*13*Math.sin(a),r*Math.cos(a),1);}
-      for(let i=0;i<8;i++){const a=i*Math.PI/4;for(const end of [-1,1]){let prev=[r*Math.cos(a),end<0?top:bottom,r*Math.sin(a)];for(let j=1;j<=6;j++){let t=j*Math.PI/12,p=[r*Math.cos(t)*Math.cos(a),(end<0?top:bottom)+end*13*Math.sin(t),r*Math.cos(t)*Math.sin(a)];line(prev,p,1);prev=p;}}}
-      for(const x of [-18,18]){line([x,40,0],[x,49,0],2);line([x-7,49,0],[x+7,49,0],2);}
-      line([-4,-39,0],[-4,-51,0],1);line([4,-39,0],[4,-51,0],1);line([-8,-51,0],[8,-51,0],1);
-    } else {
-      for(let i=0;i<12;i++){let a=i*Math.PI/6;line([r*Math.cos(a),top,r*Math.sin(a)],[0,-49,0],1);}
-      ring(bottom+4,r+4,2);ring(-49,4,1);
-      for(const x of [r+3,r+9])line([x,-24,0],[x,34,0],3);
-      for(let y=-22;y<34;y+=7)line([r+3,y,0],[r+9,y,0],3);
-    }
-  }
-  return lines;
+const WEIGHTS=[1,.75,.6,.6], ALPHAS=[.72,.52,.36,.42];
+/** Drawing centres as a fraction of the band width, clear of the title and the caption. */
+const SLOTS=[.505,.68,.82], NARROW_SLOTS=[0,.62,.78];
+const { azimuth: AZIMUTH, elevation: ELEVATION } = hxLines.camera;
+const DISTANCE=[hxLines,shopLines,siteLines].map(m=>m.camera.distance);
+/** Long dash, gap, short dash, gap: drafting centreline, cut in model space so it needs no canvas state. */
+function centreline(a: Point,b: Point): Line[]{
+  const length=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),at=(d: number)=>a.map((v,k)=>v+(b[k]-v)*Math.min(1,d/length)),out: Line[]=[];
+  for(let d=0;d<length;d+=300){out.push({c:3,points:[at(d),at(d+190)]});if(d+225<length)out.push({c:3,points:[at(d+225),at(d+262)]});}
+  return out;
+}
+function geometry(kind: ModelKey): Line[] {
+  const source=({hx:hxLines,shop:shopLines,site:siteLines})[kind];
+  return (source.lines as number[][]).flatMap(([c,...v])=>{
+    const points: Point[]=[];for(let i=0;i<v.length;i+=3)points.push([v[i]/1000,v[i+1]/1000,v[i+2]/1000]);
+    return c===3?centreline(points[0].map(n=>n*1000),points[points.length-1].map(n=>n*1000)).map(l=>({c:3,points:l.points.map(p=>p.map(n=>n/1000))})):[{c,points}];
+  });
 }
 const MODELS=KEYS.map(geometry);
 // Driver initialization can be slow on a cold GPU. Probe off the input thread.
@@ -77,49 +69,41 @@ export function mount(element: HTMLElement, {theme='dark',mode='auto',onVisibili
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),forced=matchMedia('(forced-colors: active)');
   let cap={ok:false,renderer:'Not probed (static preference)'},probed=false,probing=false,cancelProbe: (() => void) | null | undefined;
   let w=1,h=132,dpr=1,raf=0,timer=0,dead=false,inView=false,hover: ModelKey | null=null,from=[1,1,1],weights=[1,1,1],hoverAt=0;
-  let last=0,clock=0,px=0,py=0,tier=navigator.hardwareConcurrency<=4||(navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData?1:2;
+  let last=0,clock=0,px=0,tier=navigator.hardwareConcurrency<=4||(navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData?1:2;
   let samples: number[]=[],bad=0,signature='',needsSize=true;
   const reasons=new Set<string>(), stats={frames:0,cpuMs:0,maxCpuMs:0,lastCpuMs:0,intervals:[] as number[],cpuSamples:[] as number[],probeWallMs:0,tier,renderer:cap.renderer,startupMs:0,staticPaints:0,staticMs:0};
   const motion=()=>mode!=='off'&&!reduced.matches&&!forced.matches&&cap.ok&&tier>0&&!!ctx;
   const blocked=()=>document.hidden||!inView||reasons.size>0||w<1||h<1;
-  const position=(p: Point,index: number,t: number)=>{
-    const amp=mode==='on'?0.045:0.016, yaw=-0.43+(t?Math.sin(t/19+index)*amp:0)+(mode==='on'?px*0.018:0);
-    const pitch=0.28+(t?Math.cos(t/23+index)*amp:0);
-    const x=p[0]*Math.cos(yaw)+p[2]*Math.sin(yaw),z=-p[0]*Math.sin(yaw)+p[2]*Math.cos(yaw);
-    const scale=Math.min(h/132, w/900);
-    return [w*([.53,.735,.91][index])+x*scale,h*.49+(p[1]*Math.cos(pitch)-z*Math.sin(pitch))*scale,z];
+  /** Same projection as the render camera; live mode only turns the model a degree or two about its axis. */
+  const project=(index: number,t: number)=>{
+    const amp=mode==='on'?0.045:0.016, yaw=AZIMUTH+(t?Math.sin(t/19+index)*amp:0)+(mode==='on'?px*0.018:0);
+    const cy=Math.cos(yaw),sy=Math.sin(yaw),ce=Math.cos(ELEVATION),se=Math.sin(ELEVATION),d=DISTANCE[index];
+    const unit=w<560?h*.36:.485*Math.min(h,w/900*132),ox=w*(w<560?.84:(w<860?NARROW_SLOTS:SLOTS)[index]),oy=h*.5;
+    return ([x,y,z]: Point)=>{const f=x*sy+y*cy,k=unit*d/(d-(z*se-f*ce));return [ox+(x*cy-y*sy)*k,oy-(f*se+z*ce)*k];};
   };
   function segments(t: number,emit: Emit){
-    MODELS.forEach((model,index)=>{for(let i=0;i<model.length;i++){
-      if(tier===1&&i%3===1&&model[i].c===0)continue;
-      const s=model[i],a=position(s.a,index,t),b=position(s.b,index,t);
-      let alpha=(.30+Math.max(0,Math.min(1,((a[2]+b[2])/2+45)/90))*.36)*weights[index];
-      const wave=t?Math.pow(Math.max(0,Math.cos(i*.07-t*(mode==='on'?.65:.22))),12):.18;
-      alpha*=.86+wave*(mode==='on'?.65:.25);
-      if(mode==='on'&&t)alpha*=1+Math.max(0,1-Math.hypot((a[0]/w-.5)-px,(a[1]/h-.5-py)*.3)/.3)*.14;
-      emit(a,b,palettes[theme].inks[s.c],Math.min(.9,alpha),.72);
-    }});
+    MODELS.forEach((model,index)=>{
+      if(index<(w<560?2:w<860?1:0))return; // narrower bands drop drawings rather than run them under the title
+      const to=project(index,t);
+      for(const {c,points} of model){
+        if(tier===1&&c===2)continue;
+        emit(points.map(to),palettes[theme].inks[c],Math.min(.95,ALPHAS[c]*weights[index]),WEIGHTS[c]);
+      }
+    });
   }
-  function pattern(t: number,line: Emit){
-    const p=palettes[theme], fade=.5+(t?Math.sin(t/15)*.12:0);
-    for(let x=Math.round(w*.37);x<w;x+=24)line([x,0],[x,h],p.grid,.065, .5);
-    for(let y=12;y<h;y+=24)line([w*.36,y],[w,y],p.grid,.065,.5);
-    // Drafting centre lines: long dash / short dash, always behind the wire.
-    for(const x of [w*.53,w*.735,w*.91])for(let y=20;y<h-17;y+=20){line([x,y],[x,y+11],p.inks[3],.17*fade,.6);line([x,y+15],[x,y+17],p.inks[3],.17*fade,.6);}
-    for(const x of [w*.39,w*.65,w*.82,w-12]){line([x,12],[x+8,12],p.inks[2],.4*fade,.7);line([x,8],[x,16],p.inks[2],.4*fade,.7);}
-    for(const [a,b] of [[.445,.615],[.705,.765],[.865,.955]]){
-      const y=h-13,x1=w*a,x2=w*b;line([x1,y],[x2,y],p.inks[3],.36*fade,.6);
-      for(const [x,sign] of [[x1,1],[x2,-1]]){line([x,y-5],[x,y+4],p.inks[3],.36*fade,.6);line([x,y],[x+sign*4,y-2],p.inks[3],.36*fade,.6);line([x,y],[x+sign*4,y+2],p.inks[3],.36*fade,.6);}
-    }
+  function pattern(line: Emit){
+    const p=palettes[theme];
+    for(let x=Math.round(w*.37);x<w;x+=24)line([[x,0],[x,h]],p.grid,.065,.5);
+    for(let y=12;y<h;y+=24)line([[w*.36,y],[w,y]],p.grid,.065,.5);
   }
-  function size(){const r=element.getBoundingClientRect();w=r.width;h=r.height;needsSize=false;dpr=Math.max(.65,Math.min(devicePixelRatio||1,tier===1?1:1.5,Math.sqrt(500000/Math.max(1,w*h))));}
+  function size(){const r=element.getBoundingClientRect();w=r.width;h=r.height;needsSize=false;dpr=Math.max(.65,Math.min(devicePixelRatio||1,tier===1?1:2,Math.sqrt(700000/Math.max(1,w*h))));}
   function still(){
     const at=performance.now();if(needsSize)size();const p=palettes[theme];
     svg.setAttribute('viewBox',`0 0 ${Math.max(1,w)} ${Math.max(1,h)}`);
     // SVG uses the exact same projection, palette, and line sources as live mode.
     let body=`<rect width="${w}" height="${h}" fill="${p.base}"/>`;
-    const line: Emit=(a,b,c,alpha,width)=>{body+=`<path d="M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}" stroke="${c}" opacity="${alpha.toFixed(3)}" stroke-width="${width}"/>`;};
-    pattern(0,line);segments(0,line);svg.innerHTML=body;
+    const line: Emit=(points,c,alpha,width)=>{body+=`<path d="M${points.map(q=>`${q[0].toFixed(2)} ${q[1].toFixed(2)}`).join('L')}" fill="none" stroke="${c}" opacity="${alpha.toFixed(3)}" stroke-width="${width}" stroke-linejoin="round"/>`;};
+    pattern(line);segments(0,line);svg.innerHTML=body;
     stats.staticPaints++;stats.staticMs+=performance.now()-at;
   }
   function paint(t: number){
@@ -128,8 +112,8 @@ export function mount(element: HTMLElement, {theme='dark',mode='auto',onVisibili
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.globalAlpha=1;
     const p=palettes[theme],g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,p.base);g.addColorStop(1,p.end);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-    const line: Emit=(a,b,c,alpha,width)=>{ctx.strokeStyle=c;ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();};
-    pattern(t,line);segments(t,line);
+    const line: Emit=(points,c,alpha,width)=>{ctx.strokeStyle=c;ctx.globalAlpha=alpha;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.stroke();};
+    pattern(line);segments(t,line);
     if(theme==='dark'){ctx.globalAlpha=.12;const vignette=ctx.createLinearGradient(0,0,0,h);vignette.addColorStop(0,'#0b111b');vignette.addColorStop(.5,'transparent');vignette.addColorStop(1,'#0b111b');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);}
     ctx.globalAlpha=1;
   }
@@ -138,7 +122,7 @@ export function mount(element: HTMLElement, {theme='dark',mode='auto',onVisibili
   function frame(now: number){raf=0;if(dead||blocked()||!motion()){sync();return;}
     const at=performance.now(),dt=last?now-last:0;if(last){clock+=Math.min(dt,100)/1000;stats.intervals.push(dt);if(stats.intervals.length>600)stats.intervals.shift();}last=now;
     const k=Math.min(1,(now-hoverAt)/500),ease=k*k*(3-2*k);
-    weights=from.map((v,i)=>v+((!hover?1:KEYS[i]===hover?1.45:.34)-v)*ease);
+    weights=from.map((v,i)=>v+((!hover?1:KEYS[i]===hover?1.3:.45)-v)*ease);
     paint(clock);canvas.style.display='block';
     const cost=performance.now()-at;stats.frames++;stats.cpuMs+=cost;stats.lastCpuMs=cost;stats.maxCpuMs=Math.max(stats.maxCpuMs,cost);stats.cpuSamples.push(cost);if(stats.cpuSamples.length>600)stats.cpuSamples.shift();
     const target=1000/(tier===1?12:mode==='on'?30:20);
@@ -155,8 +139,8 @@ export function mount(element: HTMLElement, {theme='dark',mode='auto',onVisibili
     const next=JSON.stringify(state);if(next!==signature){signature=next;onVisibilityChange?.(state);}
   }
   const visibility=()=>sync(),pref=()=>{still();sync();},viewer=(e: Event)=>{(e as CustomEvent<{active?: boolean}>).detail?.active?api.pause('viewer'):api.resume('viewer');};
-  const pointer=(e: PointerEvent)=>{if(mode!=='on'||blocked())return;const r=element.getBoundingClientRect();px=(e.clientX-r.left)/Math.max(1,w)-.5;py=(e.clientY-r.top)/Math.max(1,h)-.5;};
-  const leave=()=>{px=py=0;};
+  const pointer=(e: PointerEvent)=>{if(mode!=='on'||blocked())return;const r=element.getBoundingClientRect();px=(e.clientX-r.left)/Math.max(1,w)-.5;};
+  const leave=()=>{px=0;};
   const lost=(e: Event)=>{e.preventDefault();reasons.add('context');still();sync();};
   const restored=()=>{reasons.delete('context');probed=false;sync();};
   document.addEventListener('visibilitychange',visibility);window.addEventListener('mega:viewer-active',viewer);
@@ -169,7 +153,7 @@ export function mount(element: HTMLElement, {theme='dark',mode='auto',onVisibili
   const api={
     setTheme(t: Theme){if(dead)return;if(!palettes[t])throw new TypeError('Unknown theme');theme=t;still();},
     setMode(m: Mode){if(dead)return;if(!['auto','on','off'].includes(m))throw new TypeError('Unknown mode');mode=m;still();sync();},
-    setHover(key: ModelKey | null){if(dead)return;if(key!==null&&!KEYS.includes(key))throw new TypeError('Unknown module');from=[...weights];hover=key;hoverAt=performance.now();if(!motion()||blocked()){weights=KEYS.map(k=>!key?1:k===key?1.45:.34);still();}},
+    setHover(key: ModelKey | null){if(dead)return;if(key!==null&&!KEYS.includes(key))throw new TypeError('Unknown module');from=[...weights];hover=key;hoverAt=performance.now();if(!motion()||blocked()){weights=KEYS.map(k=>!key?1:k===key?1.3:.45);still();}},
     pause(reason='manual'){if(dead)return;reasons.add(reason);still();sync();},
     resume(reason='manual'){if(dead)return;reasons.delete(reason);sync();},
     getStats(){return {...stats,cpuSamples:[...stats.cpuSamples],intervals:[...stats.intervals],running:!!(raf||timer),mode,theme,hover,backingBytes:canvas.width*canvas.height*4,reasons:[...reasons],capability:cap};},

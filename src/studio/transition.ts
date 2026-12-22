@@ -6,7 +6,7 @@ export interface Rect {
 }
 
 /** Part of the frame the equipment covers when the artwork hands over to the live model. */
-const HERO_FILL = 0.62;
+const HERO_FILL = 0.77;
 
 export const insetOf = (r: Rect, vw: number, vh: number, radius = 5) =>
   `inset(${px(r.top)} ${px(vw - r.left - r.width)} ${px(vh - r.top - r.height)} ${px(r.left)} round ${radius}px)`;
