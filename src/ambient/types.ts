@@ -99,7 +99,7 @@ export interface VesselModel {
 export interface AgentNodeInput {
   id: string;
   online: boolean;
-  /** This browser's own paired agent (utils/agentPairing.ts). */
+  /** This browser's own paired agent. */
   isLocal: boolean;
 }
 

@@ -93,7 +93,7 @@ export async function listShellIds(): Promise<number[]> {
 
 /**
  * Triggers CAD drawing generation for an already-completed job. When
- * agentId is given (a paired Local Agent, see utils/agentPairing.ts),
+ * agentId is given (a paired Local Agent),
  * generation runs on that agent's own machine/GstarCAD — not on whatever
  * machine hosts the backend. Callers should poll getJob(jobId) afterward to
  * observe drawingStatus change.
