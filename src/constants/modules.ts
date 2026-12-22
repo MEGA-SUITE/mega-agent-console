@@ -1,9 +1,10 @@
+import type { ComponentType } from "react";
 import type { ModuleKind, TankModuleKind } from "../types/engineering";
 import {
   IconDisc,
   IconCylinder,
-  IconLayers,
 } from "../components/common/Icon";
+import { IconHeatExchanger, IconShopTank, IconSiteTank } from "../components/common/MegaIcons";
 import { CadTubeSheetPreview } from "../components/cad/CadTubeSheetPreview";
 import { CadFlangePreview } from "../components/cad/CadFlangePreview";
 import { CadHeatExchangerPreview } from "../components/cad/CadHeatExchangerPreview";
@@ -15,7 +16,7 @@ export interface ModuleOption {
   title: string;
   badge: string;
   description: string;
-  icon: typeof IconDisc;
+  icon: ComponentType<{ size?: number | string; className?: string }>;
   /** "exchanger" modules share the HX job model; "tank" modules have their own (docs/TANK_MODULES_CONTRACT.md). */
   family: "exchanger" | "tank";
   /** Real CAD line-art for this module, used on the Command Center bento cards. */
@@ -59,7 +60,7 @@ export const MODULE_OPTIONS: ModuleOption[] = [
     badge: "HX / TS / BF / GA",
     description:
       "One input for the whole exchanger: fabrication package (shell, tube bundle, baffles, nozzles, BOM), general arrangement, tube sheet and bonnet flange drawings from one job - tick the drawings you need.",
-    icon: IconLayers,
+    icon: IconHeatExchanger,
     preview: CadHeatExchangerPreview,
   },
   {
@@ -69,7 +70,7 @@ export const MODULE_OPTIONS: ModuleOption[] = [
     badge: "ST-SHOP",
     description:
       "Shop-built vertical tank: shell, dished heads, stiffeners and leg supports sized from the thickness chart, with BOM and GA drawing.",
-    icon: IconCylinder,
+    icon: IconShopTank,
     preview: CadShopTankPreview,
   },
   {
@@ -79,7 +80,7 @@ export const MODULE_OPTIONS: ModuleOption[] = [
     badge: "ST-SITE",
     description:
       "Field-erected storage tank: courses, shell ID and height from volume and H/D, cone roof framing, sloped bottom, weights and GA drawing.",
-    icon: IconLayers,
+    icon: IconSiteTank,
     preview: CadSiteTankPreview,
   },
 ];

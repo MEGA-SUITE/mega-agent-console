@@ -8,13 +8,11 @@
   .mega-app .app-command-center .app-cc-heading p { font-size:11px; }
   .mega-app .app-command-center .app-cc-titleblock { min-height:44px; padding:5px 14px; gap:16px; }
   .mega-app .app-command-center .app-cc-titleblock>span { gap:2px; }
-  .mega-app .app-command-center .app-reference-art { height:80px; }
-  .mega-app .app-command-center .app-module-id { padding-top:8px; }
-  .mega-app .app-command-center .app-module-copy { padding-bottom:10px; }
-  .mega-app .app-command-center .app-module-copy h2 { font-size:18px; margin-bottom:3px; }
-  .mega-app .app-command-center .app-module-copy>p { margin-bottom:6px; }
-  .mega-app .app-command-center .app-module-latest { padding:6px 0; }
-  .mega-app .app-command-center .app-module-strips { margin-bottom:8px; }
+  .mega-app .app-command-center .app-reference-art { height:112px; }
+  .mega-app .app-command-center .app-module-copy { padding:8px 16px 12px; }
+  .mega-app .app-command-center .app-module-copy h2 { font-size:18px; margin-bottom:2px; }
+  .mega-app .app-command-center .app-module-copy>p { margin-bottom:8px; }
+  .mega-app .app-command-center .app-module-record { padding:8px 0 10px; row-gap:6px; }
 }
 /* Compatibility for legacy engineering tables in the light workspace. */
 .mega-app[data-theme=light] .engineering-data-view th,
