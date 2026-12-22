@@ -27,9 +27,6 @@ export default defineConfig({
           if (/[\\/]node_modules[\\/](recharts|d3-)/.test(id)) {
             return 'vendor-charts'
           }
-          if (/[\\/]node_modules[\\/]framer-motion[\\/]/.test(id)) {
-            return 'vendor-motion'
-          }
         },
       },
     },

@@ -36,3 +36,6 @@ dist-ssr
 
 # Local authentication browser review artifacts
 .qa/
+
+# Python caches (skill scripts)
+__pycache__/
