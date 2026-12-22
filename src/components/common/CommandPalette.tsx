@@ -1,7 +1,8 @@
 import { Command } from "cmdk";
 import type { JobSummary, ModuleKind } from "../../types/engineering";
 import { VISIBLE_MODULE_OPTIONS } from "../../constants/modules";
-import { IconGrid, IconList, IconKey, IconRefresh, IconLogOut, IconPause, IconPlay } from "../common/Icon";
+import { IconKey, IconRefresh, IconLogOut, IconPause, IconPlay } from "../common/Icon";
+import { IconCommandCenter, IconJobsRegister } from "../common/MegaIcons";
 import type { AmbientMotionPref } from "../../ambient/types";
 import { ambientBus } from "../ambient/ambientBus";
 import { useAmbientBus } from "../ambient/useAmbientBus";
@@ -60,16 +61,16 @@ export function CommandPalette({
 
         <Command.Group heading="Workspace & engineering">
           <Command.Item onSelect={() => run(() => onNavigate("modules"))}>
-            <IconGrid size={15} />
+            <IconCommandCenter size={20} className="mega-icon-inline" />
             <span>Command Center</span>
           </Command.Item>
           <Command.Item onSelect={() => run(() => onNavigate("jobs"))}>
-            <IconList size={15} />
+            <IconJobsRegister size={20} className="mega-icon-inline" />
             <span>Jobs Dashboard</span>
           </Command.Item>
           {VISIBLE_MODULE_OPTIONS.map((mod) => (
             <Command.Item key={mod.kind} onSelect={() => run(() => onSelectModule(mod.kind))}>
-              <mod.icon size={15} />
+              <mod.icon size={20} className="mega-icon-inline" />
               <span>Open {mod.title}</span>
             </Command.Item>
           ))}

@@ -19,7 +19,7 @@
 .mega-app .sidebar-section-title{height:38px;display:flex;align-items:center;margin:0;padding:0 12px;font-size:10px;letter-spacing:1.8px;color:var(--app-muted)}
 .mega-app .sidebar-link{height:44px;margin:0;padding:0 12px;gap:12px;font-size:13px;white-space:nowrap;border:1px solid transparent;border-radius:5px;color:var(--app-text);background:transparent}
 .mega-app .sidebar-link-sub{padding-left:12px}
-.mega-app .sidebar-link svg{width:21px;height:21px;flex-shrink:0}
+.mega-app .sidebar-link svg{width:21px;height:21px;flex-shrink:0;color:inherit}
 .mega-app .sidebar-link:hover{background:var(--app-raised);color:var(--app-ink)}
 .mega-app .sidebar-link-active{background:var(--app-raised);border-color:var(--app-line);color:var(--app-gold);box-shadow:var(--app-edge)}
 .mega-app .app-nav-indicator{pointer-events:none;position:absolute;top:34px;left:12px;width:3px;height:28px;background:var(--app-gold);border-radius:3px;z-index:1;transform:translateY(calc(var(--app-nav-index) * 44px + min(var(--app-nav-index),1) * 38px + max(0,var(--app-nav-index) - 3) * 38px));transition:transform 200ms var(--app-ease)}
@@ -84,6 +84,8 @@
 @media(max-width:600px){.mega-app .console-header{min-height:106px;padding:12px 14px;flex-wrap:wrap;gap:8px}.mega-app .app-page-context{flex:1}.mega-app .header-actions{width:100%;justify-content:flex-end;gap:6px}.mega-app .app-palette-trigger{margin-right:auto;min-width:140px}.mega-app .app-admin span{display:none}.mega-app .app-refresh{display:none}.mega-app .pipeline-rail{gap:6px 14px;padding:8px 14px}.mega-app .app-pipeline-freshness{display:none}.mega-app .main-content{padding:18px 14px}.mega-app .app-pipeline-popover{position:fixed;left:14px;top:155px}}
 @media(prefers-reduced-motion:reduce){.mega-app :is(.sidebar,.app-nav-indicator,.app-account-menu,.app-drawer,.app-shell-button){animation:none;transition:none}}
 .mega-app[data-theme=light] .sidebar-link-active{color:var(--app-ink)}
+/* Champagne darkened for paper: 4.6:1 where the fill gold is about 2:1. */
+.mega-app[data-theme=light] .sidebar-link-active svg{color:#846a30}
 .mega-app[data-theme=light] .tooltip-content{background:var(--app-plate);color:var(--app-ink);border-color:var(--app-line)}
 /* Existing body-portalled account dialogs carry the scope on the dialog itself. */
 .mega-app[data-theme].modal-backdrop{background:#10182199}
