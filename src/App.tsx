@@ -12,6 +12,7 @@ import { ModuleWorkspace } from "./components/modules/ModuleWorkspace";
 import { classifyError, provenance, type QueryEvidence } from "./data/view";
 import { AuthStage } from "./components/auth/AuthStage";
 import { AuthScreen } from "./components/auth/AuthScreen";
+import { StudioHost } from "./studio/StudioHost";
 import { LANDING_PATH, shouldShowLanding } from "./utils/landing";
 import {
   getAuthSession,
@@ -264,6 +265,7 @@ export function App({ initialToken = readUrlToken() }: { initialToken?: ReturnTy
     >
       {content}
     </AppShell>
+    <StudioHost />
     </AuthStage>
   );
 }
