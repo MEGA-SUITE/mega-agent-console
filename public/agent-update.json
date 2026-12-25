@@ -1,10 +1,10 @@
 {
-  "version": "1.3.1",
-  "url": "https://github.com/NullOrigin06/mega-agent-console/releases/download/agent-v1.3.1/MegaLocalAgent.zip",
-  "sha256": "8C057B3901003A72AACC169B43A0888094B0F5600DF787D320572D254F8AFB5B",
-  "notes": "The activity ledger now follows the newest entry, so drawing jobs and updates appear as they happen. Scrolling up to read older lines is not interrupted. No change to drawing generation.",
-  "size": 50772396,
-  "signature": "qntakXnVCWIz49+Sv88EERiDBUjmG3OVg/LvJVoBrpLNlBeNn57UAiUG0YdCQrbXj9CawPST9ots0QtTDdDm+A==",
-  "signedAt": "2026-12-11T02:25:36Z",
+  "version": "1.3.2",
+  "url": "https://github.com/Mega-Engineering/mega-agent-console/releases/download/agent-v1.3.2/MegaLocalAgent.zip",
+  "sha256": "DAEC1B65B8BFCB64334F54ECB5AFC8253964021933858205B0AABBDD70E83E2D",
+  "notes": "The agent now finds the server and new versions at the new website address. No change to drawing generation.",
+  "size": 50783992,
+  "signature": "5/M8cUXPmB9SP2ucMUpm8m5dJMZ+rJh052U8hsXiQKIH5QsIOXZa/wkaDIBnylBbwQCllsbDAE1GAQ9dYj7y7w==",
+  "signedAt": "2026-12-25T07:14:28Z",
   "keyId": "9634299695640E27"
 }
